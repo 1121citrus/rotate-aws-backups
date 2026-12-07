@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.24] - 2026-12-06
+
+### Security
+
+- Rebuilt on the current `python:3.14-alpine3.23` packages, which
+  update `busybox` to 1.37.0-r31 (CVE-2026-140044) and OpenSSL
+  (`libssl3`/`libcrypto3`) to 3.5.10-r0 (CVE-2026-107494,
+  CVE-2026-124709).
+
+### Changed
+
+- Regenerated `build`, `include/logging`, and `include/logging.md` from
+  the 1121-citrus generator.
+
 ## [1.1.23] - 2026-11-27
 
 ### Fixed
@@ -294,7 +308,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.23...HEAD
+[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.24...HEAD
+[1.1.24]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.23...v1.1.24
 [1.1.23]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.22...v1.1.23
 [1.1.22]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.21...v1.1.22
 [1.1.19]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.18...v1.1.19
