@@ -266,13 +266,16 @@ test_staging_trivy_scan() {
             _trivyign_a+=(--ignorefile /.trivyignore)
         fi
     fi
-    local result=0
+    # Trivy exits 1 on its own fatal errors (no DB, unreadable archive,
+    # timeout), so findings get a distinct exit code: only that code means
+    # "the image has findings"; any other failure means no scan result.
+    local result=0 findings_exit=3
     docker run --rm \
         -v "${_scan_tar}:/scan.tar:ro" \
         -v "${TRIVY_CACHE_VOLUME}:/root/.cache/trivy" \
         "${_trivyign_v[@]}" \
         "${TRIVY_IMAGE}:${TRIVY_TAG}" image \
-            --quiet --no-progress --exit-code 1 \
+            --quiet --no-progress --exit-code "${findings_exit}" \
             --ignore-unfixed --severity HIGH,CRITICAL \
             "${_trivyign_a[@]}" \
             --timeout 5m \
@@ -280,8 +283,13 @@ test_staging_trivy_scan() {
             --input /scan.tar 2>&1 || result=$?
     if [[ ${result} -eq 0 ]]; then
         echo "PASS '${FUNCNAME[0]}': no unfixed HIGH/CRITICAL CVEs found"
+    elif [[ ${result} -eq ${findings_exit} ]]; then
+        echo "FAIL '${FUNCNAME[0]}': unfixed HIGH/CRITICAL CVEs found"
+        return 1
     else
-        echo "FAIL '${FUNCNAME[0]}': unfixed HIGH/CRITICAL CVEs found (exit=${result})"
+        echo "FAIL '${FUNCNAME[0]}': Trivy did not complete (exit=${result}); the image was not scanned"
+        [[ "${_CACHE_SKIP_UPDATE_TRIVY}" == "true" ]] &&
+            echo "  --cache skip-update=trivy needs a cached DB; rerun with --cache reset=trivy"
         return 1
     fi
 }
