@@ -1,0 +1,53 @@
+# Grype ignore rules: unfixed High findings with documented mitigations.
+# Consumed by `build` Stage 4b through `--config /.grype.yaml`. Every
+# entry is documented in SECURITY.md ("Unfixable findings").
+#
+# Grype gates on High and above (--fail-on high), so only High findings
+# are listed. Medium and lower findings are advisory and are tracked in
+# SECURITY.md without an entry here.
+
+ignore:
+  # 2026-12-07: python 3.14.10 (binary, from python:3.14-alpine3.23),
+  # CVE-2026-119170, High. CPython's hashlib FIPS enforcement regression,
+  # which affects only Python 3.14.10 running OpenSSL in FIPS mode. The fix
+  # is 3.14.11, not yet released; Docker Hub's newest python 3.14 Alpine
+  # image is 3.14.10 (2026-11-12). The image never enables FIPS mode
+  # (/proc/sys/crypto/fips_enabled is absent), so the vulnerable path is
+  # not reachable. Same entry as bwx. Drop it once a 3.14.11 image ships.
+  - vulnerability: CVE-2026-119170
+    package:
+      name: python
+      type: binary
+
+  # 2026-12-07: sqlite-libs 3.53.4-r0 (apk), High. No fixed package exists
+  # in Alpine 3.23 or 3.24 (both ship 3.53.4-r0); upstream SQLite fixed
+  # the three library defects in 3.54.0 (per OSV). The image has no sqlite3
+  # command-line shell, and its only SQLite user is awscli's optional
+  # `import sqlite3` for the opt-in `cli_history` feature, which the image
+  # does not enable. Nothing in the image opens an untrusted database or
+  # runs untrusted SQL. Per advisory:
+  # - CVE-2026-119586: sqlite3 CLI `.recover` command injection, unfixed
+  #   through 3.54.1. The CLI is not installed.
+  # - CVE-2026-119373, CVE-2026-119374: FTS5 heap overflows that need an
+  #   attacker-populated FTS5 table or a crafted database file.
+  # - CVE-2026-119379: session-extension heap overflow
+  #   (sessionUpdateFind) that needs a crafted changeset or session input.
+  # Drop the library entries once Alpine ships sqlite 3.54.0 or later;
+  # drop CVE-2026-119586 once upstream fixes the CLI or Grype stops
+  # matching it to sqlite-libs.
+  - vulnerability: CVE-2026-119586
+    package:
+      name: sqlite-libs
+      type: apk
+  - vulnerability: CVE-2026-119373
+    package:
+      name: sqlite-libs
+      type: apk
+  - vulnerability: CVE-2026-119374
+    package:
+      name: sqlite-libs
+      type: apk
+  - vulnerability: CVE-2026-119379
+    package:
+      name: sqlite-libs
+      type: apk
