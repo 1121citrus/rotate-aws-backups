@@ -131,7 +131,9 @@ COPY --chmod=644 ./include/common-functions /usr/local/include/
 COPY --chmod=755  ./src/healthcheck ./src/rotate ./src/rotate-aws-backups \
                   ./src/startup /usr/local/bin/
 
-USER rotate-aws-backups
+# Numeric uid (the ARG UID default) so a runtime can verify the user is
+# not root without reading /etc/passwd (hadolint DL3066).
+USER 10001
 
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 CMD ["/usr/local/bin/healthcheck"]
 
