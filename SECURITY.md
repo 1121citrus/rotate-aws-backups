@@ -132,10 +132,11 @@ supercronic builder bumped to `golang:1.27.3-alpine`).
   supercronic builder bump, Grype also reported 1 Critical, 23 High, and 6
   additional Medium `stdlib` go-module findings against the `go1.27.0`
   binary; all are now resolved.
-- Docker Scout (advisory): not re-run this session — the local sandbox
-  blocked its outbound call to Docker's cloud scanning backend as a
-  "create public surface" action. CI reproduces this reconciliation on
-  every push.
+- Docker Scout (gating in CI, HIGH/CRITICAL, filtered by `.scoutignore`):
+  five HIGH findings on 2026-12-09, all already reviewed for Trivy or
+  Grype (`setuptools` 70.3.0, four `sqlite-libs` CVEs; see the table
+  below). The shared scan workflow skips Scout when it has no Docker Hub
+  login.
 
 ### Unfixable findings (current)
 
@@ -143,9 +144,9 @@ supercronic builder bumped to `golang:1.27.3-alpine`).
 | --- | --- | --- | --- | --- | --- |
 | Trivy (suppressed, `.trivyignore`) | `msgpack 1.1.2` | GHSA-6v7p-g79w-8964, CVE-2026-114613 | HIGH | Fixed upstream (1.2.3 on pip `main`) | Vendored inside `pip`'s own `_vendor/msgpack` bundle (embedded in CPython's `ensurepip/_bundled` wheel), not this project's dependency. `pip` 26.2.2 (current PyPI release) still vendors `msgpack==1.1.2`. |
 | Trivy (suppressed, `.trivyignore`) | `urllib3 2.7.0` | CVE-2026-97687, CVE-2026-97689 | HIGH | Not yet fixed upstream (pip `main` still pins 2.7.0) | Same vendoring mechanism: `pip`'s internal `_vendor/urllib3` bundle, not this project's `urllib3>=2.7.0` floor (already current — the standalone install resolves to 2.8.0). Unlike `msgpack`, even pip's `main`-branch `vendor.txt` has not moved past 2.7.0, so no fix exists anywhere upstream yet. |
-| Trivy (suppressed, `.trivyignore`) | `setuptools 70.3.0` | CVE-2025-47273 | HIGH | Fixed upstream (78.1.1) | Same as above: `pip`'s internal vendored copy, not this project's `setuptools>=84.0.0` floor (already current). `pypa/pip`'s `main`-branch `vendor.txt` deliberately still pins `setuptools==70.3.0` for internal bootstrapping. |
+| Trivy, Scout (suppressed, `.trivyignore`, `.scoutignore`) | `setuptools 70.3.0` | CVE-2025-47273 | HIGH | Fixed upstream (78.1.1) | Same as above: `pip`'s internal vendored copy, not this project's `setuptools>=84.0.0` floor (already current). `pypa/pip`'s `main`-branch `vendor.txt` deliberately still pins `setuptools==70.3.0` for internal bootstrapping. |
 | Grype (suppressed, `.grype.yaml`) | `python 3.14.10` | CVE-2026-119170 | HIGH | 3.14.11, not yet released (newest image is 3.14.10) | hashlib FIPS-mode enforcement regression; only affects OpenSSL in FIPS mode, which this image never enables. Same entry as `bwx`. |
-| Grype (suppressed, `.grype.yaml`) | `sqlite-libs 3.53.4-r0` | CVE-2026-119586, CVE-2026-119373, CVE-2026-119374, CVE-2026-119379 | HIGH | Library defects fixed upstream in 3.54.0, no Alpine 3.23 or 3.24 package yet; CVE-2026-119586 (CLI) unfixed through 3.54.1 | Need the `sqlite3` CLI (not installed), a crafted database, FTS5 index, or session changeset. The only SQLite user is awscli's opt-in `cli_history`, which is not enabled. |
+| Grype, Scout (suppressed, `.grype.yaml`, `.scoutignore`) | `sqlite-libs 3.53.4-r0` | CVE-2026-119586, CVE-2026-119373, CVE-2026-119374, CVE-2026-119379 | HIGH | Library defects fixed upstream in 3.54.0, no Alpine 3.23 or 3.24 package yet; CVE-2026-119586 (CLI) unfixed through 3.54.1 | Need the `sqlite3` CLI (not installed), a crafted database, FTS5 index, or session changeset. The only SQLite user is awscli's opt-in `cli_history`, which is not enabled. |
 | Grype | `python 3.14.10` | CVE-2025-15367 | MEDIUM | 3.15.0a6 | Fix target is a Python 3.15 alpha prerelease; not deployed in any stable Alpine base. |
 | Grype | `python 3.14.10` | CVE-2026-12345 | MEDIUM | 3.15.0rc3 | Fix target is a Python 3.15 release candidate; not deployed in any stable Alpine base. |
 | Grype | `coreutils`, `coreutils-env`, `coreutils-fmt`, `coreutils-sha512sum 9.8-r1` | CVE-2016-2781, CVE-2026-56391 | MEDIUM | None | No Alpine secfix entry exists for either CVE against `coreutils` on any branch (checked `secdb.alpinelinux.org/v3.23/main.json`, 2026-10-28); already at Alpine 3.23's latest packaged version. |

@@ -1,0 +1,24 @@
+# .scoutignore — Docker Scout CVEs reviewed and accepted as currently
+# unfixable or not reachable. Applied to Scout's report by the shared
+# scan workflow (Scout has no native ignorefile, unlike Trivy's
+# --ignorefile or Grype's --config). One CVE/GHSA id per line; '#'
+# starts a comment.
+#
+# Every entry here is already reviewed in SECURITY.md and accepted for
+# another scanner; this file only records the same decision for Scout.
+#
+# Added 2026-12-09.
+
+# setuptools 70.3.0: pip's own vendored copy inside CPython's
+# ensurepip/_bundled wheel, not this project's setuptools floor (84.2.1
+# is installed). Same entry as .trivyignore.
+CVE-2025-47273
+
+# sqlite-libs 3.53.4-r0: no Alpine 3.23 package with the fix yet. Needs
+# the sqlite3 CLI (not installed), a crafted database, an FTS5 index, or
+# a session changeset; awscli's opt-in cli_history is not enabled. Same
+# entries as .grype.yaml.
+CVE-2026-119373
+CVE-2026-119374
+CVE-2026-119379
+CVE-2026-119586

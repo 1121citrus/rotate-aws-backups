@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Raised `requirements.txt` floors to `cryptography` 51.0.1 and `idna`
   3.21 (Dependabot #41, #42).
+- Added `.scoutignore` with the five Docker Scout HIGH findings already
+  reviewed for Trivy or Grype (`setuptools` 70.3.0 in pip's vendored
+  copy and four unfixed `sqlite-libs` CVEs), so the CI Scout gate
+  applies the same decisions.
 
 ## [1.1.24] - 2026-12-06
 
