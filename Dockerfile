@@ -22,7 +22,7 @@ ARG VERSION=dev
 ARG SUPERCRONIC_VERSION=v0.2.49
 
 # ── Supercronic build stage ────────────────────────────────────────────────
-# Builds supercronic from source with the golang:1.27.4-alpine toolchain,
+# Builds supercronic from source with the golang:1.27.5-alpine toolchain,
 # which patches (Grype, 2026-10-28):
 #   CVE-2026-78663 (net/http request smuggling) CRITICAL
 #   CVE-2026-78659, CVE-2026-78669, CVE-2026-97031, CVE-2026-94440,
@@ -36,7 +36,7 @@ ARG SUPERCRONIC_VERSION=v0.2.49
 # (see aws-backup-base's 2026-10-28 remediation of the same failure mode).
 # Remove this stage and restore the wget installation once an upstream
 # supercronic release ships with Go >= 1.26.3 (or >= 1.25.10).
-FROM golang:1.27.4-alpine AS supercronic-builder
+FROM golang:1.27.5-alpine AS supercronic-builder
 ARG SUPERCRONIC_VERSION
 ENV GOTOOLCHAIN=local
 RUN CGO_ENABLED=0 go install github.com/aptible/supercronic@${SUPERCRONIC_VERSION}
@@ -72,7 +72,7 @@ LABEL org.opencontainers.image.title="rotate-aws-backups" \
       org.opencontainers.image.revision="${GIT_COMMIT}" \
       org.opencontainers.image.created="${BUILD_DATE}"
 
-# Install supercronic binary compiled with Go 1.27.4 (patches the Go stdlib
+# Install supercronic binary compiled with Go 1.27.5 (patches the Go stdlib
 # CVEs listed on the builder stage above).
 COPY --from=supercronic-builder --chmod=755 /go/bin/supercronic /usr/local/bin/
 
