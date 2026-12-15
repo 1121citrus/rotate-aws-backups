@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.25] - 2026-12-15
+
 ### Security
 
 - Raised `requirements.txt` floors to `cryptography` 51.0.1 and `idna`
@@ -320,7 +322,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.24...HEAD
+[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.25...HEAD
+[1.1.25]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.24...v1.1.25
 [1.1.24]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.23...v1.1.24
 [1.1.23]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.22...v1.1.23
 [1.1.22]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.21...v1.1.22
