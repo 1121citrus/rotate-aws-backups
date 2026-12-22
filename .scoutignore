@@ -22,3 +22,12 @@ CVE-2026-119373
 CVE-2026-119374
 CVE-2026-119379
 CVE-2026-119586
+
+# docutils 0.19: awscli (pip) 1.46.3 requires docutils <=0.19,>=0.18.1
+# and the fix is only in 0.23.1. Added 2026-12-22. The flaw is TeX
+# injection in docutils' LaTeX writer through percent-encoded image
+# URIs. awscli imports only docutils' manpage writer and its own
+# TextWriter, never the LaTeX writer, and the image has no TeX
+# installation. The CLI renders only its own bundled help text.
+# Re-review when awscli raises its docutils cap (GHSA-c3cf-rq9c-2hg9).
+CVE-2026-144963
