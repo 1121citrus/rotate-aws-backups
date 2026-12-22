@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.26] - 2026-12-21
+
+### Security
+
+- Raised the `urllib3` floor in `requirements.txt` to 2.8.1
+  (Dependabot #45).
+- Added `CVE-2026-144963` (`docutils` 0.19, TeX injection in the LaTeX
+  writer) to `.scoutignore`. The fix needs docutils 0.23.1, which
+  `awscli` 1.46.3 caps at 0.19, and the CLI never uses the LaTeX writer.
+  Recorded in `SECURITY.md`.
+
+### Documentation
+
+- `SECURITY.md` now records the ten `python` 3.14.10 advisory findings
+  from the 2026-12-21 Grype scan, with the release that fixes each.
+
 ## [1.1.25] - 2026-12-15
 
 ### Security
@@ -322,7 +338,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.25...HEAD
+[Unreleased]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.26...HEAD
+[1.1.26]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.25...v1.1.26
 [1.1.25]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.24...v1.1.25
 [1.1.24]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.23...v1.1.24
 [1.1.23]: https://github.com/1121citrus/rotate-aws-backups/compare/v1.1.22...v1.1.23
