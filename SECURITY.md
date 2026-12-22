@@ -147,16 +147,26 @@ supercronic builder bumped to `golang:1.27.3-alpine`).
 | Trivy, Scout (suppressed, `.trivyignore`, `.scoutignore`) | `setuptools 70.3.0` | CVE-2025-47273 | HIGH | Fixed upstream (78.1.1) | Same as above: `pip`'s internal vendored copy, not this project's `setuptools>=84.0.0` floor (already current). `pypa/pip`'s `main`-branch `vendor.txt` deliberately still pins `setuptools==70.3.0` for internal bootstrapping. |
 | Grype (suppressed, `.grype.yaml`) | `python 3.14.10` | CVE-2026-119170 | HIGH | 3.14.11, not yet released (newest image is 3.14.10) | hashlib FIPS-mode enforcement regression; only affects OpenSSL in FIPS mode, which this image never enables. Same entry as `bwx`. |
 | Grype, Scout (suppressed, `.grype.yaml`, `.scoutignore`) | `sqlite-libs 3.53.4-r0` | CVE-2026-119586, CVE-2026-119373, CVE-2026-119374, CVE-2026-119379 | HIGH | Library defects fixed upstream in 3.54.0, no Alpine 3.23 or 3.24 package yet; CVE-2026-119586 (CLI) unfixed through 3.54.1 | Need the `sqlite3` CLI (not installed), a crafted database, FTS5 index, or session changeset. The only SQLite user is awscli's opt-in `cli_history`, which is not enabled. |
-| Grype | `python 3.14.10` | CVE-2025-15367 | MEDIUM | 3.15.0a6 | Fix target is a Python 3.15 alpha prerelease; not deployed in any stable Alpine base. |
-| Grype | `python 3.14.10` | CVE-2026-12345 | MEDIUM | 3.15.0rc3 | Fix target is a Python 3.15 release candidate; not deployed in any stable Alpine base. |
+| Grype | `python 3.14.10` | CVE-2025-15367 | MEDIUM | 3.15.0a6 | Fixed in every stable Python 3.15 release (the newest Alpine image is `python:3.15.2-alpine3.23`, checked 2026-12-21), but not in any 3.14 release. Taking the fix means moving the image to a new Python minor version, which this project does not do for one advisory-level finding. |
+| Grype | `python 3.14.10` | CVE-2026-12345 | MEDIUM | 3.15.0rc3 | Fix target is a Python 3.15 release candidate. Not reported by the 2026-12-21 scan; re-check it and drop the row if the scanner no longer lists it. |
+| Grype | `python 3.14.10` | CVE-2026-124249 | MEDIUM | 3.14.11, 3.15.3, 3.16.0a2 | The only finding below with a fix on the 3.14 line. `python:3.14.11-alpine3.23` and `python:3.15.3-alpine3.23` are not published yet (checked 2026-12-21); the next rebuild of the base image picks it up. |
+| Grype | `python 3.14.10` | CVE-2026-107784, CVE-2026-147483, CVE-2026-116566, CVE-2026-115559, CVE-2026-115791 | MEDIUM | 3.16.0 | Fix target is Python 3.16.0, which is not released; no 3.14 or 3.15 release carries it. |
+| Grype | `python 3.14.10` | CVE-2026-16052, CVE-2026-103995 (LOW), CVE-2026-19552 (NEGLIGIBLE) | LOW, NEGLIGIBLE | 3.16.0 (CVE-2026-19552: 3.16.0a2) | Fix target is Python 3.16, which is not released. |
 | Grype | `coreutils`, `coreutils-env`, `coreutils-fmt`, `coreutils-sha512sum 9.8-r1` | CVE-2016-2781, CVE-2026-56391 | MEDIUM | None | No Alpine secfix entry exists for either CVE against `coreutils` on any branch (checked `secdb.alpinelinux.org/v3.23/main.json`, 2026-10-28); already at Alpine 3.23's latest packaged version. |
 | Grype | `busybox`, `busybox-binsh`, `ssl_client 1.37.0-r30` | CVE-2025-60876 | MEDIUM | None | No Alpine secfix entry exists; already at Alpine 3.23's latest packaged version. |
 
 ### Advisory medium/low findings
 
-All current advisory findings are captured in the table above; none have an
-available upstream fix. Re-review alongside the next scheduled CVE pass or
-whenever Alpine, CPython, or pip ship a fix.
+All current advisory findings are captured in the table above. Grype gates
+on High and above, so none of them fails the build. The 2026-12-21 Grype scan
+of `rotate-aws-backups:dev-f3b7ebb` lists ten `python 3.14.10` findings
+(seven Medium, two Low, one Negligible); the rows above cover all ten.
+
+Only CVE-2026-124249 will be fixed by a 3.14 patch release (3.14.11). The
+rest need Python 3.15 or 3.16: CVE-2025-15367 is fixed in the stable 3.15
+releases, and the others only in 3.16.0. Re-review alongside the next
+scheduled CVE pass or whenever Alpine, CPython, or pip ship a fix, and when
+the Dependabot pull request for a new `python:3.14` image arrives.
 
 ---
 
